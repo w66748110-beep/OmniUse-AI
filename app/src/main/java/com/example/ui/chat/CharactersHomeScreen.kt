@@ -1,9 +1,5 @@
 package com.example.ui.chat
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.animateContentSize
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -12,8 +8,6 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -24,9 +18,10 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -34,12 +29,10 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Chat
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.AutoAwesome
-import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.Edit
-import androidx.compose.material.icons.rounded.FilterList
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.SmartToy
@@ -71,6 +64,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.R
@@ -79,7 +73,6 @@ import com.example.data.ChatSession
 import com.example.data.ConversationMode
 import com.example.data.CustomCharacter
 import com.example.data.CustomCharacterTemplate
-import com.example.ui.theme.Amber400
 import com.example.ui.theme.Cyan400
 import com.example.ui.theme.Emerald400
 import com.example.ui.theme.Indigo400
@@ -88,7 +81,6 @@ import com.example.ui.theme.Obsidian700
 import com.example.ui.theme.Obsidian800
 import com.example.ui.theme.Obsidian850
 import com.example.ui.theme.Obsidian900
-import com.example.ui.theme.Obsidian950
 import com.example.ui.theme.Rose400
 import com.example.ui.theme.TextMuted
 import com.example.ui.theme.TextPrimary
@@ -166,26 +158,26 @@ fun CharactersHomeScreen(
         }
     }
 
-    LazyColumn(
+    LazyVerticalGrid(
+        columns = GridCells.Adaptive(minSize = 156.dp),
         modifier = modifier
             .fillMaxSize()
             .testTag("characters_home_screen"),
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 20.dp),
-        verticalArrangement = Arrangement.spacedBy(22.dp)
+        verticalArrangement = Arrangement.spacedBy(14.dp),
+        horizontalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        // 1. Hero Header & Spotlight
-        item(key = "header_section") {
+        // 1. Hero Header & Active Spotlight
+        item(key = "header_section", span = { GridItemSpan(maxLineSpan) }) {
             CharactersHomeHeroHeader(
                 activeCharacter = activeCustomCharacter,
                 onCreateCharacter = onCreateCharacter,
-                onChatWithActive = { active ->
-                    onStartChatWithCharacter(active)
-                }
+                onChatWithActive = { active -> onStartChatWithCharacter(active) }
             )
         }
 
         // 2. Search & Category Filter Bar
-        item(key = "search_filter_bar") {
+        item(key = "search_filter_bar", span = { GridItemSpan(maxLineSpan) }) {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 TextField(
                     value = searchQuery,
@@ -273,9 +265,9 @@ fun CharactersHomeScreen(
             }
         }
 
-        // 3. My Custom Characters Section
+        // 3. My Custom Characters Header
         if (selectedCategory != CharacterFilterCategory.STARTERS) {
-            item(key = "custom_characters_header") {
+            item(key = "custom_characters_header", span = { GridItemSpan(maxLineSpan) }) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
@@ -312,7 +304,7 @@ fun CharactersHomeScreen(
                         colors = ButtonDefaults.outlinedButtonColors(contentColor = Indigo400),
                         modifier = Modifier
                             .heightIn(min = 48.dp)
-                            .testTag("home_create_character_button")
+                            .testTag("section_create_character_button")
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.Add,
@@ -330,7 +322,7 @@ fun CharactersHomeScreen(
             }
 
             if (filteredCustom.isEmpty()) {
-                item(key = "custom_characters_empty") {
+                item(key = "custom_characters_empty", span = { GridItemSpan(maxLineSpan) }) {
                     EmptyCustomCharactersCard(
                         onCreateCharacter = onCreateCharacter,
                         hasQuery = searchQuery.isNotBlank()
@@ -338,7 +330,7 @@ fun CharactersHomeScreen(
                 }
             } else {
                 items(filteredCustom, key = { "custom_${it.id}" }) { char ->
-                    CustomCharacterCard(
+                    CustomCharacterGridCard(
                         character = char,
                         isActive = activeCustomCharacter?.id == char.id,
                         onChat = { onStartChatWithCharacter(char) },
@@ -351,9 +343,11 @@ fun CharactersHomeScreen(
 
         // 4. Starter Companions Section
         if (selectedCategory != CharacterFilterCategory.CUSTOM) {
-            item(key = "starter_characters_header") {
+            item(key = "starter_characters_header", span = { GridItemSpan(maxLineSpan) }) {
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 10.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
@@ -369,7 +363,7 @@ fun CharactersHomeScreen(
                         border = BorderStroke(1.dp, Cyan400.copy(alpha = 0.3f))
                     ) {
                         Text(
-                            text = "Curated Personas",
+                            text = "Starter Companions",
                             style = MaterialTheme.typography.labelSmall,
                             color = Cyan400,
                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
@@ -379,7 +373,7 @@ fun CharactersHomeScreen(
             }
 
             items(filteredTemplates, key = { "template_${it.id}" }) { template ->
-                StarterTemplateCard(
+                StarterTemplateGridCard(
                     template = template,
                     isActive = activeCustomCharacter?.name == template.name,
                     onChat = { onStartChatWithTemplate(template) },
@@ -389,16 +383,20 @@ fun CharactersHomeScreen(
         }
 
         // 5. Core Modes Quick Jump
-        item(key = "core_modes_section") {
+        item(key = "core_modes_section", span = { GridItemSpan(maxLineSpan) }) {
             CoreModesSection(
-                onSelectMode = onSelectMode
+                onSelectMode = onSelectMode,
+                modifier = Modifier.padding(top = 8.dp)
             )
         }
 
         // 6. Recent Character Chats
         if (recentSessions.isNotEmpty()) {
-            item(key = "recent_character_chats_section") {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            item(key = "recent_character_chats_section", span = { GridItemSpan(maxLineSpan) }) {
+                Column(
+                    modifier = Modifier.padding(top = 8.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
                     Text(
                         text = stringResource(R.string.recent_character_chats),
                         style = MaterialTheme.typography.titleMedium,
@@ -412,6 +410,315 @@ fun CharactersHomeScreen(
                         )
                     }
                 }
+            }
+        }
+    }
+}
+
+@Composable
+private fun CustomCharacterGridCard(
+    character: CustomCharacter,
+    isActive: Boolean,
+    onChat: () -> Unit,
+    onEdit: () -> Unit,
+    onDelete: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val icon = CharacterCustomizationDefaults.resolveAvatarIcon(character.avatarIconId)
+    val color = CharacterCustomizationDefaults.resolveAccentColor(character.colorAccentId)
+
+    Card(
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(containerColor = Obsidian900),
+        border = BorderStroke(
+            1.dp,
+            if (isActive) color else Obsidian800
+        ),
+        modifier = modifier
+            .fillMaxWidth()
+            .clickable(onClick = onChat)
+            .testTag("custom_character_card_${character.id}")
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(52.dp)
+                    .clip(CircleShape)
+                    .background(color.copy(alpha = 0.2f))
+                    .border(1.5.dp, color, CircleShape),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    tint = color,
+                    modifier = Modifier.size(28.dp)
+                )
+            }
+
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(2.dp)
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    Text(
+                        text = character.name,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = TextPrimary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        textAlign = TextAlign.Center
+                    )
+                    if (isActive) {
+                        Surface(
+                            shape = CircleShape,
+                            color = color.copy(alpha = 0.16f),
+                            border = BorderStroke(1.dp, color)
+                        ) {
+                            Text(
+                                text = "Active",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = color,
+                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                            )
+                        }
+                    }
+                }
+                if (character.tagline.isNotBlank()) {
+                    Text(
+                        text = character.tagline,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = color,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        textAlign = TextAlign.Center
+                    )
+                }
+            }
+
+            if (character.personaDescription.isNotBlank()) {
+                Text(
+                    text = character.personaDescription,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = TextSecondary,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                    textAlign = TextAlign.Center
+                )
+            }
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.Center
+            ) {
+                IconButton(
+                    onClick = onEdit,
+                    modifier = Modifier
+                        .minimumInteractiveComponentSize()
+                        .testTag("home_edit_character_${character.id}")
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Edit,
+                        contentDescription = "Edit ${character.name}",
+                        tint = TextSecondary,
+                        modifier = Modifier.size(17.dp)
+                    )
+                }
+                IconButton(
+                    onClick = onDelete,
+                    modifier = Modifier
+                        .minimumInteractiveComponentSize()
+                        .testTag("home_delete_character_${character.id}")
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.DeleteOutline,
+                        contentDescription = "Delete ${character.name}",
+                        tint = Rose400.copy(alpha = 0.8f),
+                        modifier = Modifier.size(17.dp)
+                    )
+                }
+            }
+
+            Button(
+                onClick = onChat,
+                colors = ButtonDefaults.buttonColors(containerColor = if (isActive) color else Indigo600),
+                shape = RoundedCornerShape(12.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 48.dp)
+                    .testTag("home_chat_character_${character.id}")
+            ) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Rounded.Chat,
+                    contentDescription = null,
+                    tint = if (isActive) Color.Black else Color.White,
+                    modifier = Modifier.size(16.dp)
+                )
+                Spacer(modifier = Modifier.width(6.dp))
+                Text(
+                    text = stringResource(R.string.chat_now),
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = if (isActive) Color.Black else Color.White
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun StarterTemplateGridCard(
+    template: CustomCharacterTemplate,
+    isActive: Boolean,
+    onChat: () -> Unit,
+    onCustomize: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val icon = CharacterCustomizationDefaults.resolveAvatarIcon(template.avatarIconId)
+    val color = CharacterCustomizationDefaults.resolveAccentColor(template.colorAccentId)
+
+    Card(
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(containerColor = Obsidian900),
+        border = BorderStroke(
+            1.dp,
+            if (isActive) color else Obsidian800
+        ),
+        modifier = modifier
+            .fillMaxWidth()
+            .clickable(onClick = onChat)
+            .testTag("starter_character_card_${template.id}")
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(52.dp)
+                    .clip(CircleShape)
+                    .background(color.copy(alpha = 0.2f))
+                    .border(1.5.dp, color, CircleShape),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    tint = color,
+                    modifier = Modifier.size(28.dp)
+                )
+            }
+
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(2.dp)
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    Text(
+                        text = template.name,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = TextPrimary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        textAlign = TextAlign.Center
+                    )
+                    if (isActive) {
+                        Surface(
+                            shape = CircleShape,
+                            color = color.copy(alpha = 0.16f),
+                            border = BorderStroke(1.dp, color)
+                        ) {
+                            Text(
+                                text = "Active",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = color,
+                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                            )
+                        }
+                    }
+                }
+                Text(
+                    text = template.tagline,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = color,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    textAlign = TextAlign.Center
+                )
+            }
+
+            Text(
+                text = template.personaDescription,
+                style = MaterialTheme.typography.bodySmall,
+                color = TextSecondary,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                textAlign = TextAlign.Center
+            )
+
+            Button(
+                onClick = onChat,
+                colors = ButtonDefaults.buttonColors(containerColor = color),
+                shape = RoundedCornerShape(12.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 48.dp)
+                    .testTag("home_chat_template_${template.id}")
+            ) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Rounded.Chat,
+                    contentDescription = null,
+                    tint = Color.Black,
+                    modifier = Modifier.size(16.dp)
+                )
+                Spacer(modifier = Modifier.width(6.dp))
+                Text(
+                    text = stringResource(R.string.chat_now),
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = Color.Black
+                )
+            }
+
+            OutlinedButton(
+                onClick = onCustomize,
+                shape = RoundedCornerShape(12.dp),
+                border = BorderStroke(1.dp, Obsidian700),
+                colors = ButtonDefaults.outlinedButtonColors(contentColor = TextPrimary),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 48.dp)
+                    .testTag("home_customize_template_${template.id}")
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.ContentCopy,
+                    contentDescription = null,
+                    tint = TextSecondary,
+                    modifier = Modifier.size(15.dp)
+                )
+                Spacer(modifier = Modifier.width(4.dp))
+                Text(
+                    text = stringResource(R.string.clone_customize),
+                    style = MaterialTheme.typography.labelSmall
+                )
             }
         }
     }
@@ -594,351 +901,25 @@ private fun CharactersHomeHeroHeader(
                     }
                 }
             } else {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    Button(
-                        onClick = onCreateCharacter,
-                        colors = ButtonDefaults.buttonColors(containerColor = Indigo600),
-                        shape = RoundedCornerShape(12.dp),
-                        modifier = Modifier
-                            .heightIn(min = 48.dp)
-                            .weight(1f)
-                            .testTag("hero_create_character_button")
-                    ) {
-                        Icon(
-                            imageVector = Icons.Rounded.Add,
-                            contentDescription = null,
-                            modifier = Modifier.size(18.dp)
-                        )
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Text(
-                            text = stringResource(R.string.create_character),
-                            style = MaterialTheme.typography.labelLarge,
-                            fontWeight = FontWeight.SemiBold
-                        )
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun CustomCharacterCard(
-    character: CustomCharacter,
-    isActive: Boolean,
-    onChat: () -> Unit,
-    onEdit: () -> Unit,
-    onDelete: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    val icon = CharacterCustomizationDefaults.resolveAvatarIcon(character.avatarIconId)
-    val color = CharacterCustomizationDefaults.resolveAccentColor(character.colorAccentId)
-
-    Card(
-        shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(containerColor = Obsidian900),
-        border = BorderStroke(
-            1.dp,
-            if (isActive) color else Obsidian800
-        ),
-        modifier = modifier
-            .fillMaxWidth()
-            .testTag("custom_character_card_${character.id}")
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(46.dp)
-                        .clip(CircleShape)
-                        .background(color.copy(alpha = 0.2f))
-                        .border(1.5.dp, color, CircleShape),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        imageVector = icon,
-                        contentDescription = null,
-                        tint = color,
-                        modifier = Modifier.size(24.dp)
-                    )
-                }
-
-                Column(modifier = Modifier.weight(1f)) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        Text(
-                            text = character.name,
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = TextPrimary,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                        if (isActive) {
-                            Surface(
-                                shape = CircleShape,
-                                color = color.copy(alpha = 0.16f),
-                                border = BorderStroke(1.dp, color)
-                            ) {
-                                Text(
-                                    text = "Active",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = color,
-                                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
-                                )
-                            }
-                        }
-                    }
-                    if (character.tagline.isNotBlank()) {
-                        Text(
-                            text = character.tagline,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = color,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
-                }
-
-                IconButton(
-                    onClick = onEdit,
-                    modifier = Modifier
-                        .minimumInteractiveComponentSize()
-                        .testTag("home_edit_character_${character.id}")
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.Edit,
-                        contentDescription = "Edit ${character.name}",
-                        tint = TextSecondary,
-                        modifier = Modifier.size(18.dp)
-                    )
-                }
-
-                IconButton(
-                    onClick = onDelete,
-                    modifier = Modifier
-                        .minimumInteractiveComponentSize()
-                        .testTag("home_delete_character_${character.id}")
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.DeleteOutline,
-                        contentDescription = "Delete ${character.name}",
-                        tint = Rose400.copy(alpha = 0.8f),
-                        modifier = Modifier.size(18.dp)
-                    )
-                }
-            }
-
-            if (character.personaDescription.isNotBlank()) {
-                Text(
-                    text = character.personaDescription,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = TextSecondary,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
-
-            if (character.systemInstructions.isNotBlank()) {
-                Surface(
-                    shape = RoundedCornerShape(10.dp),
-                    color = Obsidian850,
-                    border = BorderStroke(1.dp, Obsidian800),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Text(
-                        text = "Rules: ${character.systemInstructions}",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = TextMuted,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
-                    )
-                }
-            }
-
-            Button(
-                onClick = onChat,
-                colors = ButtonDefaults.buttonColors(containerColor = if (isActive) color else Indigo600),
-                shape = RoundedCornerShape(12.dp),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 48.dp)
-                    .testTag("home_chat_character_${character.id}")
-            ) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Rounded.Chat,
-                    contentDescription = null,
-                    tint = if (isActive) Color.Black else Color.White,
-                    modifier = Modifier.size(16.dp)
-                )
-                Spacer(modifier = Modifier.width(6.dp))
-                Text(
-                    text = if (isActive) "Continue Chat with ${character.name}" else "Chat with ${character.name}",
-                    style = MaterialTheme.typography.labelMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = if (isActive) Color.Black else Color.White
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun StarterTemplateCard(
-    template: CustomCharacterTemplate,
-    isActive: Boolean,
-    onChat: () -> Unit,
-    onCustomize: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    val icon = CharacterCustomizationDefaults.resolveAvatarIcon(template.avatarIconId)
-    val color = CharacterCustomizationDefaults.resolveAccentColor(template.colorAccentId)
-
-    Card(
-        shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(containerColor = Obsidian900),
-        border = BorderStroke(
-            1.dp,
-            if (isActive) color else Obsidian800
-        ),
-        modifier = modifier
-            .fillMaxWidth()
-            .testTag("starter_character_card_${template.id}")
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(46.dp)
-                        .clip(CircleShape)
-                        .background(color.copy(alpha = 0.2f))
-                        .border(1.5.dp, color, CircleShape),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        imageVector = icon,
-                        contentDescription = null,
-                        tint = color,
-                        modifier = Modifier.size(24.dp)
-                    )
-                }
-
-                Column(modifier = Modifier.weight(1f)) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        Text(
-                            text = template.name,
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = TextPrimary
-                        )
-                        if (isActive) {
-                            Surface(
-                                shape = CircleShape,
-                                color = color.copy(alpha = 0.16f),
-                                border = BorderStroke(1.dp, color)
-                            ) {
-                                Text(
-                                    text = "Active",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = color,
-                                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
-                                )
-                            }
-                        }
-                    }
-                    Text(
-                        text = template.tagline,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = color,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
-            }
-
-            Text(
-                text = template.personaDescription,
-                style = MaterialTheme.typography.bodyMedium,
-                color = TextSecondary,
-                maxLines = 3,
-                overflow = TextOverflow.Ellipsis
-            )
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                OutlinedButton(
-                    onClick = onCustomize,
-                    shape = RoundedCornerShape(12.dp),
-                    border = BorderStroke(1.dp, Obsidian700),
-                    colors = ButtonDefaults.outlinedButtonColors(contentColor = TextPrimary),
-                    modifier = Modifier
-                        .weight(1f)
-                        .heightIn(min = 48.dp)
-                        .testTag("home_customize_template_${template.id}")
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.ContentCopy,
-                        contentDescription = null,
-                        tint = TextSecondary,
-                        modifier = Modifier.size(16.dp)
-                    )
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text(
-                        text = stringResource(R.string.clone_customize),
-                        style = MaterialTheme.typography.labelMedium
-                    )
-                }
-
                 Button(
-                    onClick = onChat,
-                    colors = ButtonDefaults.buttonColors(containerColor = color),
+                    onClick = onCreateCharacter,
+                    colors = ButtonDefaults.buttonColors(containerColor = Indigo600),
                     shape = RoundedCornerShape(12.dp),
                     modifier = Modifier
-                        .weight(1f)
+                        .fillMaxWidth()
                         .heightIn(min = 48.dp)
-                        .testTag("home_chat_template_${template.id}")
+                        .testTag("home_create_character_button")
                 ) {
                     Icon(
-                        imageVector = Icons.AutoMirrored.Rounded.Chat,
+                        imageVector = Icons.Rounded.Add,
                         contentDescription = null,
-                        tint = Color.Black,
-                        modifier = Modifier.size(16.dp)
+                        modifier = Modifier.size(18.dp)
                     )
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(
-                        text = stringResource(R.string.chat_now),
-                        style = MaterialTheme.typography.labelMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = Color.Black
+                        text = stringResource(R.string.create_character),
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.SemiBold
                     )
                 }
             }
@@ -995,6 +976,7 @@ private fun EmptyCustomCharactersCard(
                 },
                 style = MaterialTheme.typography.bodyMedium,
                 color = TextSecondary,
+                textAlign = TextAlign.Center,
                 modifier = Modifier.padding(horizontal = 16.dp)
             )
 

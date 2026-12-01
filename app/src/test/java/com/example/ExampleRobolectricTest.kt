@@ -5,10 +5,12 @@ import android.app.Application
 import android.content.Context
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.test.core.app.ApplicationProvider
 import com.example.data.AppLanguage
@@ -808,14 +810,15 @@ class ExampleRobolectricTest {
 
     composeTestRule.onNodeWithTag("characters_home_hero_card").assertIsDisplayed()
     composeTestRule.onNodeWithTag("home_create_character_button").assertIsDisplayed()
-    composeTestRule.onNodeWithTag("starter_character_card_sci_fi_navigator")
-      .performScrollTo()
-      .assertIsDisplayed()
+
+    composeTestRule.onNodeWithTag("characters_home_screen")
+      .performScrollToNode(hasTestTag("starter_character_card_sci_fi_navigator"))
+    composeTestRule.onNodeWithTag("starter_character_card_sci_fi_navigator").assertIsDisplayed()
 
     // Tap Chat on starter character -> switches back to Chat workspace
-    composeTestRule.onNodeWithTag("home_chat_template_sci_fi_navigator")
-      .performScrollTo()
-      .performClick()
+    composeTestRule.onNodeWithTag("characters_home_screen")
+      .performScrollToNode(hasTestTag("home_chat_template_sci_fi_navigator"))
+    composeTestRule.onNodeWithTag("home_chat_template_sci_fi_navigator").performClick()
 
     composeTestRule.waitUntil(timeoutMillis = 5_000L) {
       composeTestRule.onAllNodesWithTag("chat_input").fetchSemanticsNodes().isNotEmpty()

@@ -715,33 +715,6 @@ fun OmniUseWorkspaceScreen(
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(4.dp)
                             ) {
-                                if (currentTab == WorkspaceTab.CHAT) {
-                                    IconButton(
-                                        onClick = { currentTab = WorkspaceTab.HOME_CHARACTERS },
-                                        modifier = Modifier
-                                            .minimumInteractiveComponentSize()
-                                            .testTag("topbar_home_button")
-                                    ) {
-                                        Icon(
-                                            imageVector = Icons.Rounded.Home,
-                                            contentDescription = stringResource(R.string.characters_home_title),
-                                            tint = Indigo400
-                                        )
-                                    }
-                                } else {
-                                    IconButton(
-                                        onClick = { currentTab = WorkspaceTab.CHAT },
-                                        modifier = Modifier
-                                            .minimumInteractiveComponentSize()
-                                            .testTag("topbar_chat_button")
-                                    ) {
-                                        Icon(
-                                            imageVector = Icons.AutoMirrored.Rounded.Chat,
-                                            contentDescription = stringResource(R.string.nav_chat_workspace),
-                                            tint = Indigo400
-                                        )
-                                    }
-                                }
                                 ModeSelectorPill(
                                     selectedMode = selectedMode,
                                     expanded = showModeMenu,
