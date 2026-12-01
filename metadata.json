@@ -1,0 +1,6 @@
+{
+  "name": "OmniUse AI",
+  "description": "Multi-mode conversational AI Android app with roleplay, standard assistant with health notices, and streamlined direct modes.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

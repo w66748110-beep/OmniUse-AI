@@ -1,0 +1,110 @@
+{
+  "entities": {
+    "ChatSession": {
+      "title": "ChatSession",
+      "description": "A persistent multi-mode conversation session belonging to an authenticated user.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "UID of the owning Firebase user."
+        },
+        "title": {
+          "type": "string",
+          "description": "Display title for the conversation session (1-120 chars)."
+        },
+        "modeId": {
+          "type": "integer",
+          "description": "Active conversation mode ID: 1 (General & Roleplay), 2 (Standard Assistant), or 3 (Direct)."
+        },
+        "lastMessagePreview": {
+          "type": "string",
+          "description": "Short preview snippet of the latest message (0-240 chars)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when session was created (clients submit FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when session was last updated (clients submit FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "userId",
+        "title",
+        "modeId",
+        "lastMessagePreview",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "An individual user prompt or Gemini AI response inside a conversation session.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Denormalized UID of the owning user."
+        },
+        "sessionId": {
+          "type": "string",
+          "description": "Parent session document ID."
+        },
+        "role": {
+          "type": "string",
+          "enum": ["user", "model"],
+          "description": "Message author role matching Gemini turn roles."
+        },
+        "modeId": {
+          "type": "integer",
+          "description": "Conversation mode active when this message was generated (1, 2, or 3)."
+        },
+        "text": {
+          "type": "string",
+          "description": "Message text content (1-30000 chars)."
+        },
+        "medicalDisclaimer": {
+          "type": "boolean",
+          "description": "True when Mode 2 detected a health-related exchange requiring a medical notice card."
+        },
+        "sequence": {
+          "type": "integer",
+          "description": "Monotonic message sequence number within the session."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when message was created (clients submit FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "userId",
+        "sessionId",
+        "role",
+        "modeId",
+        "text",
+        "medicalDisclaimer",
+        "sequence",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/sessions/{sessionId}": {
+      "schema": {
+        "$ref": "#/entities/ChatSession"
+      },
+      "description": "User-scoped multi-mode chat sessions."
+    },
+    "/users/{userId}/sessions/{sessionId}/messages/{messageId}": {
+      "schema": {
+        "$ref": "#/entities/ChatMessage"
+      },
+      "description": "Ordered messages belonging to a user's chat session."
+    }
+  }
+}
